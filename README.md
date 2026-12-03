@@ -150,7 +150,7 @@ Monitoring** (to see `fn`) and **Accessibility** (to paste). Don't run Evoo and 
 | Hold `fn` + `Control`, speak, release | Command mode: nothing is typed. “Close the tab and switch to Claude” |
 
 The floating pill at the bottom of the screen shows state; hover it to start hands-free or open Class Notes.
-Drag it left or right to move it along the bottom of the screen (or Settings › Pill position).
+Drag it along the bottom or up the left/right side of the screen (or Settings › Pill position).
 
 ## Voice commands
 
@@ -191,7 +191,8 @@ fn up   ─▶ SpeechEngine ─▶ number formatting ─▶ DictationRules ─�
 | Stage | Model / library | License | Where it runs |
 |---|---|---|---|
 | Speech → text (English) | Parakeet TDT 0.6B v3 via FluidAudio | CC-BY-4.0 / Apache-2.0 | Neural Engine |
-| Speech → text (Hindi, Hinglish) | Whisper large-v3 turbo via WhisperKit | MIT / MIT | Neural Engine + GPU |
+| Speech → text (Hindi, other languages via Whisper) | Whisper large-v3 turbo via WhisperKit | MIT / MIT | Neural Engine + GPU |
+| Speech → text (Hinglish add-on, beta) | Oriserve Whisper-Hindi2Hinglish, converted to Core ML (133 MB download) | Apache-2.0 | On-device (Core ML) |
 | Numbers ("four hundred ms" → "400 ms") | NeMo inverse text normalization (text-processing-rs) | Apache-2.0 | CPU, < 1 ms |
 | Self-corrections, fillers, stutters | `DictationRules` (built-in, deterministic) | Apache-2.0 | CPU, < 5 ms |
 | Lists, line breaks, emails | `DictationFormatter`: bullets, numbered steps, to-do checklists, "new line", "chandra at gmail.com" — styled per app | Apache-2.0 | CPU, < 1 ms |
@@ -199,9 +200,10 @@ fn up   ─▶ SpeechEngine ─▶ number formatting ─▶ DictationRules ─�
 | Learning from edits | `EditWatcher` + `EditLearner`: names you correct join the dictionary; per-app habits (no final full stop, lowercase start) after 2 edits — counts only, never text | Apache-2.0 | Accessibility API |
 | Names on screen (context awareness) | `ScreenText` + `ContextVocabulary`: names in the focused window (chat header, recipients, text near the cursor) join the dictionary for that dictation — local, never stored | Apache-2.0 | Accessibility API, read while you speak |
 | Names & terms ("DeVeo" → "Divya") | `PersonalDictionary`: sound-alike match, never replaces real English words | Apache-2.0 | CPU, < 1 ms |
+| Smart cleanup and rewrite by voice (optional) | Evoo AI v1 (Qwen3 0.6B fine-tuned, ≈0.6 GB) or Qwen3 4B Instruct (≈2.5 GB, 16 GB+ Macs), GGUF via llama.cpp | Apache-2.0 / MIT | GPU (Metal) |
 | Hinglish romanization, tricky corrections | Qwen3 1.7B (Q4_K_M GGUF) via llama.cpp | Apache-2.0 / MIT | GPU (Metal), ~1 s |
 
-English dictation never waits for an LLM: the rules handle "tomorrow, no, day after tomorrow",
+Without Smart cleanup turned on, English dictation never waits for an LLM: the rules handle "tomorrow, no, day after tomorrow",
 "to Rahul, sorry, to Priya", "3:30, actually make it 4", "um", "we could we could" and "scratch that".
 The LLM only runs when a correction cue can't be resolved by rules, or for Hinglish/Hindi.
 
@@ -218,8 +220,8 @@ scripts/bundle.sh           # builds build/Evoo.app
 open build/Evoo.app
 ```
 
-First launch downloads the speech model (~0.5 GB). Download the refinement model from Settings (1.1 GB).
-Models live in `~/Library/Application Support/Evoo/Models` and are pinned + SHA-256 verified.
+First launch downloads the speech model (~0.5 GB). Optional AI cleanup models download from Settings (≈0.6 GB for
+Evoo AI v1 or Qwen3 0.6B, ≈1.1 GB for Qwen3 1.7B, ≈2.5 GB for Qwen3 4B). Models live in `~/Library/Application Support/Evoo/Models` and are pinned + SHA-256 verified.
 
 **Permissions across rebuilds:** dev builds are ad-hoc signed with a designated requirement pinned to the
 bundle ID, so macOS keeps Microphone / Input Monitoring / Accessibility across rebuilds. If permissions ever
@@ -271,7 +273,7 @@ Measured on an 8 GB M1 (under memory pressure):
 | Local LLM for corrections (Qwen3 0.6B / 1.7B, deletion-only) | ❌ evaluated and rejected: 48–65/83 and 100–900 ms slower than rules (`evoo-cli corpus --llm`) |
 | LLM path (unresolved corrections, Hinglish) | ~1–4 s on 8 GB M1 — opt-in, only when needed |
 | Qwen3 4B | No better on the English set and 3–5× slower on 8 GB; meant for 16 GB+ Macs |
-| Hinglish | ⚠️ Mixed. Whisper outputs Devanagari and the 1.7B model sometimes translates or misses corrections when romanizing. Needs a better model — top roadmap item |
+| Hinglish | ⚠️ Mixed. Whisper outputs Devanagari and the 1.7B model sometimes translates or misses corrections when romanizing. The Hinglish add-on (beta) writes Roman Hinglish directly and is the newer path |
 
 Also not handled yet: Secure Input fields (password boxes, Terminal "Secure Keyboard Entry") block `fn` detection;
 non-QWERTY layouts may need a different paste key code; keyboards without `fn` need a fallback hotkey; no
