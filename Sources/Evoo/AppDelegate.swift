@@ -121,6 +121,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Main window & Dock
 
     /// Clicking Evoo's Dock icon opens the main window.
+    /// llama.cpp aborts in its own exit-time cleanup if a model is still loaded, so every quit (and every update) with
+    /// AI polish on ended in "Evoo quit unexpectedly". Leave before that cleanup runs; macOS reclaims the memory.
+    /// Registered last, so it runs first, after everything that saves on quit has finished.
+    func applicationWillTerminate(_: Notification) {
+        UserDefaults.standard.synchronize()
+        atexit { _exit(0) }
+    }
+
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
         openMain()
         return true
