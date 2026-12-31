@@ -12,8 +12,7 @@ git -C "$SRC" fetch -q --depth 1 --filter=blob:none https://github.com/dkaraush/
 git -C "$SRC" sparse-checkout set --no-cone '/*' '!/models' '!/web' # 1.3 GB of models the build doesn't need
 git -C "$SRC" checkout -q "$REV"
 (cd "$SRC" && MACOSX_DEPLOYMENT_TARGET=14.0 cargo build --release --features c-api)
-cp "$SRC/target/release/libtinyasr.a" "$LIB/libtinyasr.a"
-strip -S -x "$LIB/libtinyasr.a"
+scripts/seal-tinyasr.sh "$SRC/target/release/libtinyasr.a" "$LIB/libtinyasr.a"
 cp "$SRC/include/tinyasr.h" "$LIB/Headers/"
 cp "$SRC/LICENSE" Vendor/TinyASR-LICENSE
 echo "Built $LIB/libtinyasr.a from $REV"
