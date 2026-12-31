@@ -92,7 +92,9 @@ case "download":
 
 case "golden", "stress":
     let versions: [String: AsrModelVersion] = ["v2": .v2, "v3": .v3, "110m": .tdtCtc110m]
-    let engine = ParakeetEngine(version: option("--parakeet").flatMap { versions[$0] } ?? .tdtCtc110m)
+    // --engine tiny: Evoo's own TinyASR engine, as the app runs it.
+    let engine: SpeechEngine = engineID == .tiny ? TinyASREngine(pack: DictationLanguage.english.tinyPack!)
+        : ParakeetEngine(version: option("--parakeet").flatMap { versions[$0] } ?? .tdtCtc110m)
     try await engine.load { _ in }
     await DictationPipeline.warmUp(engine)
     let polish = flag("--polish")
@@ -453,15 +455,27 @@ case "prompt-prefix":
 
 case "languages":
     // The other languages Parakeet v3 speaks, checked with macOS voices (Benchmarks/languages.tsv).
-    let engine = ParakeetEngine(version: .v3)
-    try await engine.load { _ in }
+    // --engine tiny: TinyASR instead, on its own languages too (downloads each pack the first time).
+    let parakeet = ParakeetEngine(version: .v3)
+    let tiny = engineID == .tiny
+    if !tiny { try await parakeet.load { _ in } }
+    var packs: [String: TinyASREngine] = [:]
+    let file = option("--file") ?? "Benchmarks/languages.tsv"
     var perLanguage: [String: (errors: Double, n: Int)] = [:]
     var order: [String] = []
-    for line in try String(contentsOf: URL(fileURLWithPath: "Benchmarks/languages.tsv"), encoding: .utf8)
+    for line in try String(contentsOf: URL(fileURLWithPath: file), encoding: .utf8)
         .split(separator: "\n").map(String.init) where !line.hasPrefix("#")
     {
         let f = line.components(separatedBy: "\t")
         guard f.count == 3, let lang = DictationLanguage(rawValue: f[0]) else { continue }
+        var engine: SpeechEngine = parakeet
+        if tiny {
+            guard let pack = lang.tinyPack else { continue }
+            let own = packs[pack.name] ?? TinyASREngine(pack: pack)
+            packs[pack.name] = own
+            try await own.load { _ in }
+            engine = own
+        }
         guard let clip = try? speech(f[2], voice: f[1]), clip.count > 8_000,
               let heard = try? await engine.transcribe(clip, language: lang)
         else { print("  [\(f[0])] no audio from voice \(f[1]) — skipped"); continue }
@@ -474,7 +488,7 @@ case "languages":
     }
     print("")
     for l in order { print(String(format: "%@ %.0f%% words wrong", l.padding(toLength: 12, withPad: " ", startingAt: 0), perLanguage[l]!.errors / Double(perLanguage[l]!.n) * 100)) }
-    await engine.unload()
+    await parakeet.unload()
 
 case "tools-eval":
     // Tool calling: how often the model picks the right tool with the right arguments.

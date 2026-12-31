@@ -88,8 +88,10 @@ hold Ctrl + Win to dictate. See [Evoo for Windows](#evoo-for-windows-preview).
 ### Languages
 
 - **English**, with the full set of rules, voice commands and AI polish.
-- **24 more European languages (beta)** from the same built-in speech model (Parakeet TDT v3) — Spanish, French,
-  German, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian and others: pick one in Settings › Language.
+- **54 more languages (beta)** with TinyASR: Hindi, Marathi, Tamil, Telugu, Bengali, Urdu, Arabic, Hebrew, Turkish, Japanese,
+  Korean, Chinese, Vietnamese, Thai, Indonesian and others. Pick one in Settings › Language; it downloads about 32 MB once.
+- **24 more European languages (beta)**: Spanish, French, German, Italian, Portuguese and Dutch use the same built-in
+  model as English (Parakeet TDT v3); Polish, Russian, Ukrainian and most others use TinyASR, which is more accurate there.
   They get the speech model's text as heard; Evoo's rules, voice commands and AI polish are English-only for now.
 - **Hinglish add-on (beta):** download it from Settings (133 MB) and switch languages on the pill. It uses its
   own model (Oriserve Whisper-Hindi2Hinglish, Apache-2.0), writes Roman Hinglish ("kal meeting hai, please
@@ -191,6 +193,7 @@ fn up   ─▶ SpeechEngine ─▶ number formatting ─▶ DictationRules ─�
 | Stage | Model / library | License | Where it runs |
 |---|---|---|---|
 | Speech → text (English) | Parakeet TDT 0.6B v3 via FluidAudio | CC-BY-4.0 / Apache-2.0 | Neural Engine |
+| Speech → text (most other languages) | [TinyASR](https://github.com/dkaraush/tinyasr) by Telegram, ~32 MB per language group | Apache-2.0 | CPU |
 | Speech → text (Hindi, other languages via Whisper) | Whisper large-v3 turbo via WhisperKit | MIT / MIT | Neural Engine + GPU |
 | Speech → text (Hinglish add-on, beta) | Oriserve Whisper-Hindi2Hinglish, converted to Core ML (133 MB download) | Apache-2.0 | On-device (Core ML) |
 | Numbers ("four hundred ms" → "400 ms") | NeMo inverse text normalization (text-processing-rs) | Apache-2.0 | CPU, < 1 ms |

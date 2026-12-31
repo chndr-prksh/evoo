@@ -1,0 +1,21 @@
+# TinyASR's languages: language <TAB> macOS voice <TAB> sentence. Clean text-to-speech, so this only shows each
+# language works at all — real voices and accents will do worse. macOS has no voice for the rest.
+hindi	Lekha	कल सुबह दस बजे हमारी मीटिंग है और मुझे रिपोर्ट भेजनी है।
+tamil	Vani	நாளை காலை எங்களுக்கு ஒரு கூட்டம் இருக்கிறது.
+telugu	Geeta	రేపు ఉదయం మాకు ఒక సమావేశం ఉంది.
+kannada	Soumya	ನಾಳೆ ಬೆಳಿಗ್ಗೆ ನಮಗೆ ಒಂದು ಸಭೆ ಇದೆ.
+bengali	Piya	আগামীকাল সকালে আমাদের একটি সভা আছে।
+arabic	Majed	لدينا اجتماع غدا في الصباح للحديث عن المشروع الجديد.
+hebrew	Carmit	מחר בבוקר יש לנו פגישה על הפרויקט החדש.
+turkish	Yelda	Yarın sabah yeni proje hakkında bir toplantımız var.
+kazakh	Aru	Ертең таңертең бізде жиналыс бар.
+indonesian	Damayanti	Besok pagi kita ada rapat tentang proyek baru.
+malay	Amira	Pagi esok kita ada mesyuarat tentang projek baharu.
+vietnamese	Linh	Sáng mai chúng ta có một cuộc họp về dự án mới.
+thai	Kanya	พรุ่งนี้เช้าเรามีประชุมเรื่องโครงการใหม่
+japanese	Kyoko	明日の朝、新しいプロジェクトについて会議があります。
+korean	Yuna	내일 아침에 새 프로젝트에 대한 회의가 있습니다.
+chineseSimplified	Tingting	明天早上我们要开会讨论新项目。
+chineseTraditional	Meijia	明天早上我們要開會討論新專案。
+cantonese	Sinji	聽日朝早我哋要開會。
+norwegianBokmal	Nora	I morgen tidlig har vi et møte om det nye prosjektet.

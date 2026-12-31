@@ -66,13 +66,25 @@ struct SettingsView: View {
                 Picker("Language", selection: $settings.language) {
                     ForEach(Features.languages, id: \.self) { Text($0.title).tag($0) }
                 }
-                if DictationLanguage.european.contains(settings.language) {
+                if !settings.language.usesEnglishRules {
                     Text("\(settings.language.englishName) (beta): Evoo writes what the speech model hears. Self-corrections, number formatting, lists, voice commands and AI polish are English-only for now. Languages you pick here also appear in the pill's 🌐 menu.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                Picker("Speech model", selection: $settings.engine) {
+                    Text("Automatic (most accurate)").tag(EnginePreference.automatic)
+                    Text("TinyASR (smallest and fastest)").tag(EnginePreference.tiny)
+                }
+                Text(settings.engine == .tiny
+                    ? "TinyASR for every language it speaks: about 2.5× faster and a fraction of the memory, but it mishears more in English."
+                    : "The more accurate model for each language: Parakeet for English, Spanish, French, German, Italian, Portuguese and Dutch, TinyASR for the rest. TinyASR downloads about 32 MB the first time you use a language.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if let status = controller.modelStatus {
+                    Text(status).font(.caption).foregroundStyle(.secondary)
+                }
                 Toggle("Fastest speech model", isOn: $settings.fastestModel)
-                    .disabled(settings.language != .english)
-                Text(settings.language != .english ? "Other languages always use the accurate model (Parakeet 0.6B)."
+                    .disabled(settings.language != .english || settings.engine == .tiny)
+                Text(settings.resolvedEngine != .parakeet ? "\(settings.language.englishName) is using \(settings.resolvedEngine.title)."
+                    : settings.language != .english ? "\(settings.language.englishName) is using Parakeet 0.6B, the accurate model."
                     : settings.fastestModel
                     ? "Parakeet 110M: about 2× faster, but less accurate with names and casing."
                     : "Parakeet 0.6B: most accurate. Text is usually ready the instant you release fn.")

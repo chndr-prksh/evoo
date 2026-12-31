@@ -171,7 +171,7 @@ import Testing
     @Test func engineRouting() {
         #expect(EnginePreference.automatic.resolve(for: .english) == .parakeet)
         #expect(EnginePreference.automatic.resolve(for: .hinglish) == .hinglish)
-        #expect(EnginePreference.parakeet.resolve(for: .hindi) == .whisper) // Parakeet has no Hindi
+        #expect(EnginePreference.parakeet.resolve(for: .hindi) == .tiny) // Parakeet has no Hindi
     }
 }
 
@@ -996,13 +996,36 @@ struct LanguageTests {
             #expect(l.parakeetSupported)
             #expect(!l.usesEnglishRules)
             #expect(l.code.count == 2)
-            #expect(EnginePreference.automatic.resolve(for: l) == .parakeet)
+            #expect(EnginePreference.automatic.resolve(for: l) == (l.parakeetIsMoreAccurate ? .parakeet : .tiny))
         }
+        #expect(EnginePreference.automatic.resolve(for: .maltese) == .parakeet)
+        #expect(DictationLanguage.european.filter { !$0.parakeetIsMoreAccurate }.count == 17)
         #expect(Set(DictationLanguage.european.map(\.code)).count == 24)
         #expect(DictationLanguage.english.usesEnglishRules && DictationLanguage.hinglish.usesEnglishRules)
         #expect(EnginePreference.automatic.resolve(for: .english) == .parakeet)
         #expect(EnginePreference.automatic.resolve(for: .hinglish) == .hinglish)
         #expect(!DictationLanguage.hindi.parakeetSupported)
+    }
+
+    @Test func tinyASRLanguages() {
+        for l in DictationLanguage.tiny {
+            #expect(l.tinyPack != nil, "\(l)")
+            #expect(!l.usesEnglishRules && !l.parakeetSupported)
+            #expect(EnginePreference.automatic.resolve(for: l) == .tiny)
+            #expect(!l.title.isEmpty && l.englishName != l.rawValue)
+        }
+        #expect(Set(DictationLanguage.tiny.map(\.code)).count == DictationLanguage.tiny.count)
+        // Every language of every pack can be picked.
+        let codes = Set(DictationLanguage.allCases.map(\.code))
+        for pack in TinyPack.all { for code in pack.codes { #expect(codes.contains(code), "\(code)") } }
+    }
+
+    @Test func choosingTinyASRReplacesParakeetWhereItCan() {
+        #expect(EnginePreference.tiny.resolve(for: .english) == .tiny)
+        #expect(EnginePreference.tiny.resolve(for: .french) == .tiny)
+        #expect(EnginePreference.tiny.resolve(for: .maltese) == .parakeet) // TinyASR has no Maltese
+        #expect(EnginePreference.tiny.resolve(for: .hinglish) == .hinglish)
+        #expect(EnginePreference.parakeet.resolve(for: .hindi) == .tiny)
     }
 }
 

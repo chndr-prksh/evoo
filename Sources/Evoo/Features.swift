@@ -4,12 +4,12 @@ import Foundation
 
 /// Feature switches.
 enum Features {
-    /// Every language offered in Settings: English, the 24 other European languages the built-in speech model
-    /// understands, and Hinglish once its add-on is downloaded. (Hindi in Devanagari stays hidden until it's good
-    /// enough.) English always keeps its own rules and pipeline.
+    /// Every language offered in Settings: English, Hinglish once its add-on is downloaded, the 24 other European
+    /// languages the built-in speech model understands, and the ones TinyASR adds (Hindi, Tamil, Arabic, Japanese…).
+    /// English always keeps its own rules and pipeline.
     static var languages: [DictationLanguage] {
         [.english] + (HinglishAddon.isInstalled ? [.hinglish] : [])
-            + DictationLanguage.european.sorted { $0.englishName < $1.englishName }
+            + (DictationLanguage.european + DictationLanguage.tiny).sorted { $0.englishName < $1.englishName }
     }
 
     /// The languages in the quick switchers (pill, menu bar, main window): English plus the ones you've used.

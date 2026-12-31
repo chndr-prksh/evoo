@@ -412,7 +412,8 @@ extension DictationLanguage {
         case .english: "EN"
         case .hinglish: "HI·EN"
         case .hindi: "HI"
-        default: code.uppercased()
+        // "zh-Hans" → ZH, "sr_latn" → SR: the script isn't worth the space.
+        default: code.prefix { $0.isLetter && $0.isASCII }.uppercased()
         }
     }
 }

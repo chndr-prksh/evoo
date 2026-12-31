@@ -180,6 +180,7 @@ final class DictationController: ObservableObject {
     /// the English model (Parakeet, small and fast) loaded so switching back is instant.
     func prepareSpeechModel() {
         let id = settings.resolvedEngine
+        if id == .tiny { engines.setTinyPack(settings.language.tinyPack) }
         guard engines.ready(id) == nil else {
             modelStatus = nil
             engines.unload(except: [id, .parakeet])
@@ -187,6 +188,7 @@ final class DictationController: ObservableObject {
         }
         modelStatus = id == .whisper
             ? "Preparing the Hindi/Hinglish model — the first time takes a few minutes. English keeps working."
+            : id == .tiny ? "Preparing \(settings.language.englishName) — a small download the first time."
             : "Preparing the English model…"
         Task {
             do {

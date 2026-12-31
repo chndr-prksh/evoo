@@ -38,6 +38,18 @@ public final class SpeechEngines {
         }
     }
 
+    /// Which TinyASR language pack to use. Like the English model, a change means preparing again.
+    public private(set) var tinyPack: TinyPack?
+
+    public func setTinyPack(_ pack: TinyPack?) {
+        guard let pack, pack != tinyPack else { return }
+        tinyPack = pack
+        let old = engines[.tiny]
+        engines[.tiny] = nil
+        loads[.tiny] = nil
+        if let old { Task { await old.unload() } }
+    }
+
     /// The engine if it's loaded and can transcribe right now.
     public func ready(_ id: ASREngineID) -> SpeechEngine? {
         guard let engine = engines[id], engine.isLoaded else { return nil }
@@ -53,7 +65,8 @@ public final class SpeechEngines {
         let engine = engines[id] ?? make(id)
         engines[id] = engine
         let task = Task { @MainActor in
-            defer { self.loads[id] = nil }
+            // A TinyASR load for a language since switched away from mustn't clear the newer one.
+            defer { if self.engines[id] === engine { self.loads[id] = nil } }
             try await engine.load { _ in }
             await DictationPipeline.warmUp(engine) // first dictation shouldn't pay CoreML warm-up
         }
@@ -75,6 +88,7 @@ public final class SpeechEngines {
         case .whisper: WhisperEngine()
         case .hinglish: WhisperEngine(modelFolder: HinglishAddon.folder, tokenizerFolder: HinglishAddon.tokenizerFolder,
                                       languageOverride: "en")
+        case .tiny: TinyASREngine(pack: tinyPack ?? TinyPack.pack(for: "en")!)
         }
     }
 }

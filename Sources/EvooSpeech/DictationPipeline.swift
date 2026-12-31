@@ -314,7 +314,7 @@ public final class DictationPipeline {
 
     /// Runs a tiny inference so the first real dictation doesn't pay for CoreML/Metal warm-up.
     public static func warmUp(_ engine: SpeechEngine) async {
-        _ = try? await engine.transcribe([Float](repeating: 0, count: 16_000), language: .english)
+        _ = try? await engine.transcribe([Float](repeating: 0, count: 16_000), language: (engine as? TinyASREngine)?.warmUpLanguage ?? .english)
     }
 }
 
