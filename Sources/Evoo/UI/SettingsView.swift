@@ -75,7 +75,7 @@ struct SettingsView: View {
                     Text("TinyASR (smallest and fastest)").tag(EnginePreference.tiny)
                 }
                 Text(settings.engine == .tiny
-                    ? "TinyASR for every language it speaks: about 2.5× faster and a fraction of the memory, but it mishears more in English."
+                    ? "TinyASR for every language it speaks: about 3× faster, but it mishears more in English."
                     : "The more accurate model for each language: Parakeet for English, Spanish, French, German, Italian, Portuguese and Dutch, TinyASR for the rest. TinyASR downloads about 32 MB the first time you use a language.")
                     .font(.caption).foregroundStyle(.secondary)
                 if let status = controller.modelStatus {

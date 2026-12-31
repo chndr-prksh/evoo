@@ -84,7 +84,8 @@ final class AppSettings: ObservableObject {
         // English unless the Hinglish add-on is installed; Hindi (Devanagari) and the old Whisper + LLM path are off.
         let saved: DictationLanguage = value("language", .english)
         language = Features.languages.contains(saved) ? saved : .english
-        engine = value("engine", .automatic)
+        // The choices offered in Settings: automatic or TinyASR.
+        engine = value("engine", EnginePreference.automatic) == .tiny ? .tiny : .automatic
         refinementEnabled = bool("refinementEnabled", true)
         // Dictation polish: the 4B model polishes ~4 words/s on an 8 GB Mac — slower than people speak — so smaller
         // Macs use a small model. Class notes always use the 4B.
@@ -100,7 +101,6 @@ final class AppSettings: ObservableObject {
         secondsDictated = UserDefaults.standard.double(forKey: "secondsDictated")
         restoreClipboard = bool("restoreClipboard", true)
         personalWords = UserDefaults.standard.stringArray(forKey: "personalWords") ?? []
-        engine = .automatic
         refinementEnabled = false
         formatText = bool("formatText", true)
         // Accurate by default: the golden set scores 67/69 vs 58/69 for the 110M model (it mishears short commands —
